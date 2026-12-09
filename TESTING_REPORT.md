@@ -1,5 +1,17 @@
 # TESTING REPORT — AI IT Ticketing & Helpdesk Kit
 
+## 1.1.0 — Lapor Cepat (2026-12-09)
+- **277 test · 1.203 assertion · 0 gagal** (22 test baru di `GuestReportTest` + penyesuaian `QrCodeTest`, `AccessMatrixTest`, `ReportTest`).
+- Dicakup: laporan tanpa login & nomor tiket tetap berformat lama; kode pelacakan di-hash & tampil sekali; unit dari token (input
+  `unit_id` diabaikan); Nama+Divisi wajib, HP opsional/wajib via setting; divisi nonaktif ditolak; maks. 2 foto & hanya gambar;
+  honeypot; rate limit laporan & cek status (429); QR tidak valid/fitur nonaktif; user login tetap alur lama; kode salah ditolak;
+  tiket akun tidak dapat dibuka lewat Cek Status (halaman/lampiran/balasan); catatan & lampiran internal serta nama staf tidak tampil;
+  tambah informasi + foto, notifikasi ke IT; tiket Closed tidak dapat dibalas; status/auto-close pada tiket tanpa akun; hapus dari
+  perangkat; antrean/filter/detail/export/analytics/dashboard IT; manajemen divisi & otorisasi admin.
+- Browser (Playwright, emulasi Pixel 7): scan QR → Lapor Cepat → halaman sukses → Cek Status, tanpa error konsol.
+- Sebelum perubahan, suite lama dijalankan: 5 kegagalan seluruhnya akibat perubahan perilaku yang disengaja (QR guest kini halaman
+  pilihan; rute publik baru; sheet Excel baru) — test diperbarui dan alur lama diuji dengan Lapor Cepat dimatikan.
+
 ## Ringkasan Akhir (1.0.0-rc.1, 2026-11-22)
 
 | Item | Hasil |

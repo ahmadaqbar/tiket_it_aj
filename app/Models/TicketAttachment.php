@@ -29,6 +29,11 @@ class TicketAttachment extends Model
         return $this->belongsTo(Ticket::class);
     }
 
+    public function reply(): BelongsTo
+    {
+        return $this->belongsTo(TicketReply::class, 'ticket_reply_id');
+    }
+
     public function uploader(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id')->withTrashed();

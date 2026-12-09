@@ -38,8 +38,16 @@ Lihat [KNOWLEDGE_BASE_GUIDE.md](KNOWLEDGE_BASE_GUIDE.md). **Tanya AI** di halama
 | **Category Management** | Nonaktif = hilang dari form; hapus hanya bila belum pernah dipakai |
 | **SLA Settings** | Respons & penyelesaian (menit) per prioritas; berlaku untuk tiket baru |
 | **QR Management** | Preview, PNG, PDF (per unit / semua), cetak, regenerate token (QR lama tidak berlaku — cetak ulang) |
-| **System Settings** | Branding (nama, organisasi, kontak, warna, logo), prefix nomor tiket, auto-close, batas lampiran, Pusat Bantuan, Asisten AI (+ status & token), template balasan cepat, **Jalankan Tugas Terjadwal** (hosting tanpa Cron) |
+| **System Settings** | **Lapor Cepat** (aktif/nonaktif, No. HP/WA wajib), **Daftar Divisi** (tambah, ubah, urutkan, nonaktifkan; divisi yang sudah dipakai tiket tidak dapat dihapus), branding (nama, organisasi, kontak, warna, logo), prefix nomor tiket, auto-close, batas lampiran, Pusat Bantuan, Asisten AI (+ status & token), template balasan cepat, **Jalankan Tugas Terjadwal** (hosting tanpa Cron) |
 | **Audit Log** | Hanya baca; filter aksi/user/entitas/tanggal |
+
+### Tiket Lapor Cepat
+- Ditandai sumber **"Lapor Cepat (tanpa akun)"**; pelapor tampil sebagai "Nama (Divisi)" beserta No. HP/WA (bila diisi).
+  Filter antrean: kolom *Sumber* dan pencarian nama pelapor mencakup pelapor tamu.
+- Pelapor tamu tidak menerima notifikasi in-app dan tidak bisa konfirmasi/buka kembali; ia memantau lewat Cek Status.
+  Bila perlu konfirmasi, hubungi via telepon, lalu ubah status. Resolved tetap auto-close sesuai setting.
+- Balasan **publik** terlihat pelapor di Cek Status (nama staf ditampilkan sebagai "Tim IT"); catatan internal tidak pernah.
+- Kode pelacakan tidak dapat dilihat IT (tersimpan sebagai hash).
 
 ## 7. Operasional Rutin
 - Harian: antrean *Melewati SLA*, *Belum ada PIC*; Audit Log `auth.login_failed` berulang.

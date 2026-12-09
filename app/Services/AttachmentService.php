@@ -30,6 +30,9 @@ class AttachmentService
         'text/plain' => 'txt',
     ];
 
+    /** Batas foto untuk pelapor tanpa akun (Lapor Cepat). */
+    public const GUEST_MAX_PHOTOS = 2;
+
     public const ALLOWED_EXTENSIONS = 'jpg,jpeg,png,webp,pdf,doc,docx,xls,xlsx,txt';
 
     /** @var array<string> path yang ditulis selama request ini (untuk dibersihkan bila transaksi gagal) */
@@ -61,6 +64,30 @@ class AttachmentService
         ];
     }
 
+    /** Lampiran pelapor tanpa akun: hanya foto, jumlah dibatasi lebih ketat. */
+    public function guestPhotoRules(string $field = 'photos'): array
+    {
+        return [
+            $field => ['nullable', 'array', 'max:'.self::GUEST_MAX_PHOTOS],
+            $field.'.*' => [
+                'file',
+                'max:'.$this->maxKilobytes(),
+                'mimes:jpg,jpeg,png,webp',
+                'mimetypes:image/jpeg,image/png,image/webp',
+            ],
+        ];
+    }
+
+    public static function guestPhotoMessages(string $field = 'photos'): array
+    {
+        return [
+            $field.'.max' => 'Maksimal '.self::GUEST_MAX_PHOTOS.' foto.',
+            $field.'.*.mimes' => 'Foto harus berformat JPG, PNG, atau WEBP.',
+            $field.'.*.mimetypes' => 'Isi file bukan foto yang valid (JPG/PNG/WEBP).',
+            $field.'.*.max' => 'Ukuran foto terlalu besar.',
+        ];
+    }
+
     public static function messages(string $field = 'attachments'): array
     {
         return [
@@ -69,7 +96,7 @@ class AttachmentService
         ];
     }
 
-    public function store(Ticket $ticket, UploadedFile $file, User $uploader, string $visibility = TicketAttachment::VISIBILITY_PUBLIC, ?int $replyId = null): TicketAttachment
+    public function store(Ticket $ticket, UploadedFile $file, ?User $uploader, string $visibility = TicketAttachment::VISIBILITY_PUBLIC, ?int $replyId = null): TicketAttachment
     {
         $mime = (string) $file->getMimeType();
         $extension = self::ALLOWED[$mime] ?? 'bin';
@@ -79,7 +106,7 @@ class AttachmentService
         return TicketAttachment::create([
             'ticket_id' => $ticket->id,
             'ticket_reply_id' => $replyId,
-            'user_id' => $uploader->id,
+            'user_id' => $uploader?->id,
             'original_name' => $this->safeName($file->getClientOriginalName(), $extension),
             'stored_path' => $path,
             'mime_type' => $mime,

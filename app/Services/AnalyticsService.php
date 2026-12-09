@@ -5,8 +5,10 @@ namespace App\Services;
 use App\Enums\KbStatus;
 use App\Enums\RoleCode;
 use App\Enums\TicketPriority;
+use App\Enums\TicketSource;
 use App\Enums\TicketStatus;
 use App\Models\Category;
+use App\Models\Division;
 use App\Models\Ticket;
 use App\Models\TicketHistory;
 use App\Models\TicketReply;
@@ -84,6 +86,10 @@ class AnalyticsService
             'trend' => $this->trend($period, $unitId),
             'by_unit' => $this->byUnit($created),
             'by_category' => $this->byCategory($created),
+            'by_source' => collect(TicketSource::cases())->mapWithKeys(fn ($s) => [$s->label() => 0])
+                ->merge($created()->selectRaw('source, COUNT(*) total')->groupBy('source')->pluck('total', 'source')
+                    ->mapWithKeys(fn ($v, $k) => [TicketSource::from($k)->label() => (int) $v]))->all(),
+            'by_division' => $this->byDivision($created),
             'by_priority' => collect(TicketPriority::cases())->mapWithKeys(fn ($p) => [$p->label() => 0])
                 ->merge($created()->selectRaw('priority, COUNT(*) total')->groupBy('priority')->pluck('total', 'priority')
                     ->mapWithKeys(fn ($v, $k) => [TicketPriority::from($k)->label() => (int) $v]))->all(),
@@ -136,6 +142,17 @@ class AnalyticsService
             ->map(fn ($u) => ['code' => $u->code, 'name' => $u->name, 'total' => (int) ($counts[$u->id] ?? 0)])
             ->filter(fn ($r) => $r['total'] > 0)
             ->sortByDesc('total')->values()->all();
+    }
+
+    /** Tiket Lapor Cepat per divisi pelapor. */
+    private function byDivision(\Closure $created): array
+    {
+        $counts = $created()->whereNotNull('guest_division_id')->selectRaw('guest_division_id, COUNT(*) total')
+            ->groupBy('guest_division_id')->pluck('total', 'guest_division_id');
+
+        return Division::ordered()->get(['id', 'name'])
+            ->map(fn ($d) => ['name' => $d->name, 'total' => (int) ($counts[$d->id] ?? 0)])
+            ->filter(fn ($r) => $r['total'] > 0)->sortByDesc('total')->values()->all();
     }
 
     private function byCategory(\Closure $created): array

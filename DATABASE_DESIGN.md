@@ -276,8 +276,18 @@ Kategori KB = kategori tiket (keputusan: hindari tabel duplikat, relevansi tiket
 | `upload.max_kb`, `upload.max_files` | int | 5120, 5 | System Settings |
 | `kb.public_enabled` | bool | 1 | System Settings |
 | `ai.enabled` | bool | 0 | System Settings |
+| `guest_report.enabled` | bool | 1 | System Settings (Lapor Cepat) |
+| `guest_report.phone_required` | bool | 0 | System Settings (Lapor Cepat) |
 
 ## 10. Penomoran Tiket (revisi Phase 9)
 Algoritma §4 diganti: `INSERT … ON DUPLICATE KEY UPDATE last_number = last_number + 1` (exclusive lock langsung) lalu baca
 `last_number` di transaksi yang sama, dengan retry transaksi 3×. Pola lama (INSERT IGNORE + SELECT FOR UPDATE) menimbulkan deadlock
 saat laporan bersamaan. Format & keunikan tidak berubah.
+
+## 11. Lapor Cepat (1.1.0)
+- Tabel baru **`divisions`**: id, name (unik, 100), sort_order, is_active, timestamps. Dikelola IT Admin; dihapus hanya bila belum dipakai.
+- **`tickets`**: `user_id` menjadi nullable (NULL = pelapor tanpa akun) + kolom `guest_name` (100), `guest_division_id` (FK → divisions,
+  null on delete), `guest_phone` (30), `tracking_code_hash` (bcrypt, tidak pernah diserialisasi). `source` bertambah nilai `GUEST`.
+- **`ticket_replies.user_id`** dan **`ticket_attachments.user_id`** nullable: NULL = ditulis/diunggah pelapor tanpa akun.
+- `ticket_histories.user_id` NULL dengan aksi CREATED/REPLIED pada tiket tamu = pelapor tamu (aksi lain = sistem).
+- Migrasi aditif; rollback hanya menghapus kolom tamu (tidak mengembalikan NOT NULL agar data tidak rusak).

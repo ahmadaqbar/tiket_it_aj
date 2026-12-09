@@ -14,14 +14,15 @@ use Illuminate\Support\Facades\Notification;
  */
 class NotificationService
 {
-    public function ticketCreated(Ticket $ticket, User $actor): void
+    public function ticketCreated(Ticket $ticket, ?User $actor): void
     {
         $this->send($this->itStaff(), $ticket, TicketActivity::CREATED, $actor);
     }
 
-    public function replied(Ticket $ticket, User $actor): void
+    /** $actor null = pelapor tanpa akun (Lapor Cepat) menambah informasi lewat halaman status. */
+    public function replied(Ticket $ticket, ?User $actor): void
     {
-        if ($actor->isItStaff()) {
+        if ($actor?->isItStaff()) {
             $this->send(collect([$ticket->reporter]), $ticket, TicketActivity::REPLIED_BY_IT, $actor);
         } else {
             $this->send($this->handlers($ticket), $ticket, TicketActivity::REPLIED_BY_REPORTER, $actor);

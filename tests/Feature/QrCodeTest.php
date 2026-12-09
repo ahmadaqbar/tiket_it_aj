@@ -4,12 +4,31 @@ namespace Tests\Feature;
 
 use App\Enums\TicketSource;
 use App\Models\Ticket;
+use App\Services\SettingService;
 use Tests\TestCase;
 
 class QrCodeTest extends TestCase
 {
-    public function test_guest_scanning_qr_is_sent_to_login_then_to_prefilled_form(): void
+    public function test_guest_scanning_qr_sees_choice_page_and_can_still_log_in_to_prefilled_form(): void
     {
+        $unit = $this->unit('DR');
+        $user = $this->makeUser(attributes: ['username' => 'staf.dr'], unitCode: 'DR');
+        $user->units()->attach($this->unit('HO')->id, ['is_primary' => false]);
+
+        $this->get("/qr/{$unit->qr_token}")->assertOk()
+            ->assertSee('DR — Driam Resort')
+            ->assertSee(route('guest.report.create', $unit->qr_token), false)
+            ->assertSee(route('login'), false);
+        $this->post('/login', ['login' => 'staf.dr', 'password' => 'password123'])->assertRedirect("/qr/{$unit->qr_token}");
+        $this->get("/qr/{$unit->qr_token}")->assertRedirect(route('user.tickets.create'));
+
+        $form = $this->get('/user/tiket/buat')->assertOk();
+        $this->assertSame($unit->id, $form->viewData('defaultUnitId'));
+    }
+
+    public function test_guest_scanning_qr_is_sent_to_login_when_quick_report_is_disabled(): void
+    {
+        app(SettingService::class)->set('guest_report.enabled', '0', 'bool');
         $unit = $this->unit('DR');
         $user = $this->makeUser(attributes: ['username' => 'staf.dr'], unitCode: 'DR');
         $user->units()->attach($this->unit('HO')->id, ['is_primary' => false]);
@@ -55,7 +74,7 @@ class QrCodeTest extends TestCase
         $ticket = $this->makeTicket($this->makeUser(unitCode: 'DR'), ['title' => 'Data rahasia unit DR']);
 
         $response = $this->get("/qr/{$unit->qr_token}");
-        $response->assertRedirect('/login');
+        $response->assertOk()->assertDontSee('Data rahasia unit DR');
         $this->assertGuest();
         $this->get("/user/tiket/{$ticket->public_id}")->assertRedirect('/login');
     }
@@ -122,7 +141,8 @@ class QrCodeTest extends TestCase
         auth()->logout();
 
         $this->get("/qr/{$old}")->assertNotFound();
-        $this->get('/qr/'.$unit->fresh()->qr_token)->assertRedirect('/login');
+        $this->get('/qr/'.$unit->fresh()->qr_token)->assertOk();
+        $this->get("/lapor/{$old}")->assertNotFound();
         $this->assertDatabaseHas('audit_logs', ['action' => 'unit.qr_regenerated', 'entity_id' => $unit->id]);
     }
 

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\DivisionController;
 use App\Http\Controllers\Admin\QrCodeController;
 use App\Http\Controllers\Admin\QuickReplyTemplateController;
 use App\Http\Controllers\Admin\SettingsController;
@@ -13,6 +14,8 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\ProfileController;
 use App\Http\Controllers\BrandingController;
+use App\Http\Controllers\Guest\GuestReportController;
+use App\Http\Controllers\Guest\GuestStatusController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\It\AnalyticsController;
 use App\Http\Controllers\It\DashboardController as ItDashboardController;
@@ -38,6 +41,17 @@ Route::get('/manifest.webmanifest', [PwaController::class, 'manifest'])->name('p
 
 // QR unit: publik, hanya mengidentifikasi unit lalu mengarahkan ke login / form laporan.
 Route::get('/qr/{token}', [QrController::class, 'show'])->middleware('throttle:30,1')->name('qr.show');
+
+// Lapor Cepat (tanpa login) & Cek Status. Unit dari token QR; akses tiket hanya dengan nomor tiket + kode pelacakan.
+Route::get('/lapor/selesai', [GuestReportController::class, 'done'])->name('guest.report.done');
+Route::get('/lapor/{token}', [GuestReportController::class, 'create'])->middleware('throttle:30,1')->name('guest.report.create');
+Route::post('/lapor/{token}', [GuestReportController::class, 'store'])->middleware('throttle:guest-report')->name('guest.report.store');
+Route::get('/cek-tiket', [GuestStatusController::class, 'form'])->name('guest.status.form');
+Route::post('/cek-tiket', [GuestStatusController::class, 'lookup'])->middleware('throttle:guest-lookup')->name('guest.status.lookup');
+Route::get('/cek-tiket/{ticket}', [GuestStatusController::class, 'show'])->name('guest.status.show');
+Route::post('/cek-tiket/{ticket}/informasi', [GuestStatusController::class, 'reply'])->middleware('throttle:guest-reply')->name('guest.status.reply');
+Route::post('/cek-tiket/{ticket}/lupakan', [GuestStatusController::class, 'forget'])->name('guest.status.forget');
+Route::get('/cek-tiket/{ticket}/lampiran/{attachment}', [GuestStatusController::class, 'attachment'])->name('guest.status.attachment');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
@@ -143,6 +157,10 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::post('settings/templates', [QuickReplyTemplateController::class, 'store'])->name('templates.store');
             Route::put('settings/templates/{template}', [QuickReplyTemplateController::class, 'update'])->name('templates.update');
             Route::delete('settings/templates/{template}', [QuickReplyTemplateController::class, 'destroy'])->name('templates.destroy');
+
+            Route::post('settings/divisions', [DivisionController::class, 'store'])->name('divisions.store');
+            Route::put('settings/divisions/{division}', [DivisionController::class, 'update'])->name('divisions.update');
+            Route::delete('settings/divisions/{division}', [DivisionController::class, 'destroy'])->name('divisions.destroy');
 
             Route::get('audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
         });

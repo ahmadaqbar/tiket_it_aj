@@ -23,5 +23,11 @@ Migration baru yang akan dijalankan: categories/subcategories, sla_policies, tic
 ticket_histories, ticket_replies (+FK lampiran), ticket_assignments, quick_reply_templates, notifications, kb_articles/kb_tags,
 ai_requests. Semua aditif; data user, unit, audit log tetap.
 
+## Update dari 1.0.0-rc.1 ke 1.1.0 (Lapor Cepat)
+Migration: `divisions` (baru) dan `add_guest_reporter_to_tickets` (kolom tamu + `user_id` nullable). Seeder menambah 11 divisi awal
+dan 2 kunci setting (Lapor Cepat aktif, No. HP opsional). Setelah update, scan QR tanpa login langsung menampilkan pilihan Lapor Cepat —
+matikan di System Settings bila belum ingin dipakai. Shared hosting dengan docroot di `public_html/it`: salin ulang `public/build/`
+ke `public_html/it/build/`.
+
 ## Rollback
 Restore backup langkah 1 (database + file). Jangan menjalankan `migrate:rollback` pada production yang sudah berisi data baru.

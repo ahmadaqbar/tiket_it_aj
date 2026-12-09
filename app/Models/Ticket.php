@@ -24,7 +24,11 @@ class Ticket extends Model
         'user_id', 'unit_id', 'category_id', 'subcategory_id', 'title', 'description',
         'priority', 'status', 'assigned_to', 'source', 'sla_policy_id',
         'response_due_at', 'resolution_due_at',
+        'guest_name', 'guest_division_id', 'guest_phone',
     ];
+
+    /** Hash kode pelacakan tidak pernah ikut serialisasi. */
+    protected $hidden = ['tracking_code_hash'];
 
     protected function casts(): array
     {
@@ -56,6 +60,28 @@ class Ticket extends Model
     public function reporter(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id')->withTrashed();
+    }
+
+    public function guestDivision(): BelongsTo
+    {
+        return $this->belongsTo(Division::class, 'guest_division_id');
+    }
+
+    /** Tiket Lapor Cepat: dibuat tanpa akun (identitas pelapor di kolom guest_*). */
+    public function isGuest(): bool
+    {
+        return $this->user_id === null;
+    }
+
+    /** Nama pelapor untuk tampilan IT, ekspor, dan laporan — akun maupun tanpa akun. */
+    public function reporterName(): string
+    {
+        if (! $this->isGuest()) {
+            return $this->reporter?->name ?? '-';
+        }
+        $division = $this->guestDivision?->name;
+
+        return trim(($this->guest_name ?? 'Tamu').($division ? " ({$division})" : ''));
     }
 
     public function assignee(): BelongsTo

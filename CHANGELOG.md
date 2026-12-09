@@ -4,6 +4,23 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 
 ## [Unreleased]
 
+## [1.1.0] — 2026-12-09 — Lapor Cepat (QR tanpa login) & Cek Status
+### Ditambahkan
+- **Lapor Cepat:** scan QR unit → halaman pilihan (Lapor Cepat / Cek Status / Masuk) → form tanpa login dengan unit terkunci dari
+  token QR. Wajib Nama + Divisi + jenis & deskripsi kendala; No. HP/WA opsional (bisa diwajibkan di System Settings); judul opsional;
+  maks. 2 foto (JPG/PNG/WEBP). Berlaku untuk semua unit.
+- Setelah kirim: nomor tiket (format tetap `IT-{UNIT}-{YYYYMMDD}-{SEQ}`) + **kode pelacakan 8 karakter** (ditampilkan sekali, disimpan sebagai hash).
+- **Cek Status** (`/cek-tiket`): nomor tiket + kode pelacakan → status, balasan publik IT, riwayat; pelapor dapat menambah informasi
+  + maks. 2 foto selama tiket belum Closed. Nama staf IT, catatan & lampiran internal tidak pernah tampil.
+- Master **Divisi** (dropdown, dikelola IT Admin di System Settings) + 11 divisi awal.
+- Sumber tiket baru `GUEST` ("Lapor Cepat"); filter sumber di antrean IT; analytics "Sumber Laporan" & "Lapor Cepat per Divisi";
+  sheet Excel manajemen "Per Sumber" & "Per Divisi (Lapor Cepat)".
+- Anti-spam: honeypot, rate limit per IP & per unit (laporan), per IP & per nomor tiket (cek status), per tiket (tambah informasi).
+### Diubah
+- Scan QR oleh pengunjung yang belum login kini menampilkan halaman pilihan (sebelumnya langsung ke login). Bila Lapor Cepat
+  dimatikan, perilaku lama berlaku. Pengguna yang sudah login tidak berubah.
+- `tickets.user_id`, `ticket_replies.user_id`, `ticket_attachments.user_id` menjadi nullable (aditif; FK tetap).
+
 ## [1.0.0-rc.1] — 2026-11-22 — Phase 8 & 10: Productization & Shared Hosting Preparation
 ### Ditambahkan
 - `scripts/build-package.sh [almega|product]`: paket zip siap upload (vendor tanpa dev, asset ter-build, tanpa .env/tests) + `.sha256`; file `VERSION`.

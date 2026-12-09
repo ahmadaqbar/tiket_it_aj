@@ -15,6 +15,8 @@ class SettingSeeder extends Seeder
         ['kb.public_enabled', '1', 'bool', 'Pusat bantuan (artikel publik) dapat diakses user'],
         ['ai.enabled', '0', 'bool', 'Asisten AI aktif'],
         ['organization.name', 'PT Almega Jaya Group', 'string', 'Nama organisasi'],
+        ['guest_report.enabled', '1', 'bool', 'Lapor Cepat: scan QR dapat melapor tanpa login'],
+        ['guest_report.phone_required', '0', 'bool', 'Lapor Cepat: No. HP/WA wajib diisi'],
     ];
 
     public function run(): void

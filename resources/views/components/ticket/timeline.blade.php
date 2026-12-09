@@ -16,7 +16,7 @@
                     </span>
                 @endif
             </p>
-            <p class="text-xs text-gray-500">{{ $history->user?->name ?? 'Sistem' }} · {{ $history->created_at->translatedFormat('d M Y H:i') }}</p>
+            <p class="text-xs text-gray-500">{{ $history->user?->name ?? (in_array($history->action, [\App\Models\TicketHistory::CREATED, \App\Models\TicketHistory::REPLIED], true) ? 'Pelapor (tanpa akun)' : 'Sistem') }} · {{ $history->created_at->translatedFormat('d M Y H:i') }}</p>
             @if ($history->note)<p class="mt-1 text-xs text-gray-600">{{ $history->note }}</p>@endif
         </li>
     @endforeach

@@ -11,7 +11,9 @@ use App\Models\TicketHistory;
 use App\Models\Unit;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Throwable;
 
 class TicketService
@@ -34,8 +36,49 @@ class TicketService
      */
     public function create(User $reporter, array $data, array $files = [], TicketSource $source = TicketSource::WEB): Ticket
     {
+        return $this->persist($reporter, $data, [], $files, $source);
+    }
+
+    /**
+     * Lapor Cepat: tiket dari pelapor tanpa akun (scan QR). Mengembalikan tiket dan kode pelacakan
+     * dalam bentuk asli — kode hanya ditampilkan sekali; yang disimpan hanya hash-nya.
+     *
+     * @param  array{unit_id:int,category_id:int,subcategory_id?:?int,title:string,description:string,guest_name:string,guest_division_id:int,guest_phone?:?string}  $data
+     * @param  array<UploadedFile>  $photos
+     * @return array{0: Ticket, 1: string}
+     */
+    public function createGuest(array $data, array $photos = []): array
+    {
+        $code = self::generateTrackingCode();
+        $guest = [
+            'guest_name' => $data['guest_name'],
+            'guest_division_id' => $data['guest_division_id'],
+            'guest_phone' => $data['guest_phone'] ?? null,
+            'tracking_code_hash' => Hash::make($code),
+        ];
+        // Prioritas ditentukan IT; pelapor tamu selalu default.
+        $ticket = $this->persist(null, Arr::except($data, ['guest_name', 'guest_division_id', 'guest_phone', 'priority']), $guest, $photos, TicketSource::GUEST);
+
+        return [$ticket, $code];
+    }
+
+    /** Kode pelacakan 8 karakter tanpa karakter yang mudah tertukar (0/O, 1/I). */
+    public static function generateTrackingCode(): string
+    {
+        $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        $code = '';
+        for ($i = 0; $i < 8; $i++) {
+            $code .= $alphabet[random_int(0, strlen($alphabet) - 1)];
+        }
+
+        return $code;
+    }
+
+    /** @param  array<string, mixed>  $guest */
+    private function persist(?User $reporter, array $data, array $guest, array $files, TicketSource $source): Ticket
+    {
         try {
-            $ticket = DB::transaction(function () use ($reporter, $data, $files, $source) {
+            $ticket = DB::transaction(function () use ($reporter, $data, $guest, $files, $source) {
                 $unit = Unit::findOrFail($data['unit_id']);
                 $priority = isset($data['priority']) && $data['priority'] !== null
                     ? TicketPriority::from($data['priority'])
@@ -44,7 +87,7 @@ class TicketService
                 $now = now();
 
                 $ticket = new Ticket([
-                    'user_id' => $reporter->id,
+                    'user_id' => $reporter?->id,
                     'unit_id' => $unit->id,
                     'category_id' => $data['category_id'],
                     'subcategory_id' => $data['subcategory_id'] ?? null,
@@ -57,6 +100,7 @@ class TicketService
                     'response_due_at' => $sla ? $now->copy()->addMinutes($sla->response_minutes) : null,
                     'resolution_due_at' => $sla ? $now->copy()->addMinutes($sla->resolution_minutes) : null,
                 ]);
+                $ticket->forceFill($guest);
                 $ticket->ticket_number = $this->numbers->next($unit, $now);
                 $ticket->save();
 
@@ -67,7 +111,7 @@ class TicketService
                 $this->history($ticket, $reporter, TicketHistory::CREATED, null, TicketStatus::NEW->value,
                     $files !== [] ? count($files).' lampiran' : null);
 
-                $this->audit->log('ticket.created', $ticket, "Membuat tiket {$ticket->ticket_number}", newValues: [
+                $this->audit->log('ticket.created', $ticket, "Membuat tiket {$ticket->ticket_number}".($reporter ? '' : ' (Lapor Cepat: '.$ticket->guest_name.')'), newValues: [
                     'ticket_number' => $ticket->ticket_number,
                     'unit_id' => $unit->id,
                     'category_id' => $ticket->category_id,

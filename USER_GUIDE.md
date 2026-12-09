@@ -2,6 +2,15 @@
 
 Buka alamat helpdesk organisasi Anda (Edisi Almega: **https://it.almegajaya.com**) dari HP atau komputer.
 
+## 0. Lapor Cepat (tanpa akun) via QR
+1. Scan QR Code yang tertempel di unit Anda → pilih **Lapor Cepat**.
+2. Isi **Nama** dan **Divisi** (wajib), No. HP/WA (bila diminta), jenis kendala, dan penjelasannya. Lampirkan maks. 2 foto bila perlu.
+3. Tekan **Kirim Laporan**. Catat/foto layar **Nomor Tiket** dan **Kode Pelacakan** — kode hanya tampil sekali.
+4. Untuk memantau: buka **Cek Status Tiket** (dari halaman QR atau `/cek-tiket`), masukkan nomor tiket + kode pelacakan.
+   Di sana Anda melihat status, balasan Tim IT, dan dapat **menambah informasi/foto** (maks. 2) selama tiket belum ditutup.
+5. Di perangkat bersama, jangan centang "Ingat nama & divisi", dan tekan **Hapus dari perangkat ini** setelah selesai.
+6. Lupa kode pelacakan? Hubungi Tim IT dengan menyebut nomor tiket dan nama Anda.
+
 ## 1. Akun & Login
 - Akun dibuat oleh IT Admin; tidak ada pendaftaran mandiri. Login dengan **username atau email**.
 - Login pertama: **wajib mengganti password sementara** (min. 8 karakter, huruf + angka).

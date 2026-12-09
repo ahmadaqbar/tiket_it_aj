@@ -37,7 +37,7 @@ class ReportService
         return Ticket::query()
             ->whereBetween('created_at', [$period->start, $period->end])
             ->when($unitId, fn ($q) => $q->where('unit_id', $unitId))
-            ->with(['unit:id,code,name', 'reporter:id,name', 'category:id,name', 'subcategory:id,name', 'assignee:id,name'])
+            ->with(['unit:id,code,name', 'reporter:id,name', 'guestDivision:id,name', 'category:id,name', 'subcategory:id,name', 'assignee:id,name'])
             ->addSelect(['it_response' => TicketReply::query()->select('message')
                 ->whereColumn('ticket_id', 'tickets.id')
                 ->where('visibility', ReplyVisibility::PUBLIC->value)
@@ -87,7 +87,7 @@ class ReportService
 
         foreach ($this->operationalRows($period, $unitId, self::XLSX_MAX_ROWS) as $t) {
             $writer->addRow(SafeRow::make([
-                $t->ticket_number, $t->created_at->format('Y-m-d H:i'), $t->unit->code, $t->reporter?->name, $t->category->name,
+                $t->ticket_number, $t->created_at->format('Y-m-d H:i'), $t->unit->code, $t->reporterName(), $t->category->name,
                 $t->subcategory?->name ?? '', $t->title, mb_substr($t->description, 0, 1000), mb_substr((string) $t->it_response, 0, 1000),
                 $t->priority->label(), $t->status->label(), $t->assignee?->name ?? '', $t->resolved_at?->format('Y-m-d H:i') ?? '',
                 $t->resolved_at ? (int) $t->created_at->diffInMinutes($t->resolved_at) : '',
@@ -126,6 +126,8 @@ class ReportService
         ], first: true);
         $sheet('Per Unit', ['Kode', 'Unit', 'Tiket'], $a['by_unit']);
         $sheet('Per Kategori', ['Kategori', 'Tiket'], $a['by_category']);
+        $sheet('Per Sumber', ['Sumber', 'Tiket'], collect($a['by_source'])->map(fn ($v, $k) => [$k, $v])->values());
+        $sheet('Per Divisi (Lapor Cepat)', ['Divisi', 'Tiket'], $a['by_division']);
         $sheet('Tren', ['Periode', 'Masuk', 'Selesai'], collect($a['trend']['labels'])->map(fn ($l, $i) => [$l, $a['trend']['created'][$i], $a['trend']['resolved'][$i]]));
         $sheet('Aktivitas IT', ['Staf', 'Balasan publik', 'Catatan internal', 'Diselesaikan', 'PIC tiket terbuka'], $a['it_activity']);
         $sheet('Isu Berulang', ['Unit', 'Kategori', 'Subkategori', 'Jumlah', 'Dibuka kembali', 'Terakhir', 'Ada artikel KB', 'Saran'],

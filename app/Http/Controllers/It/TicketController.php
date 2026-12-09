@@ -34,7 +34,7 @@ class TicketController extends Controller
         $filter = TicketQueueFilter::fromRequest($request);
 
         $tickets = $filter->query($request->user())
-            ->with(['unit:id,code,name', 'reporter:id,name', 'category:id,name', 'subcategory:id,name', 'assignee:id,name'])
+            ->with(['unit:id,code,name', 'reporter:id,name', 'guestDivision:id,name', 'category:id,name', 'subcategory:id,name', 'assignee:id,name'])
             ->paginate(20)
             ->withQueryString();
 
@@ -50,7 +50,7 @@ class TicketController extends Controller
         $this->authorize('manage', $ticket);
 
         $ticket->load([
-            'unit', 'reporter.units', 'category', 'subcategory', 'assignee:id,name', 'slaPolicy',
+            'unit', 'reporter.units', 'guestDivision', 'category', 'subcategory', 'assignee:id,name', 'slaPolicy',
             'replies.author:id,name,role_id', 'replies.attachments',
             'attachments' => fn ($q) => $q->whereNull('ticket_reply_id')->orderBy('id'),
             'histories.user:id,name',

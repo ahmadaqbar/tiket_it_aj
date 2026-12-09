@@ -11,7 +11,7 @@
     @if ($themeCss = \App\Support\Branding::themeCss())<style>{{ $themeCss }}</style>@endif
 </head>
 <body class="flex min-h-screen flex-col items-center justify-center px-4 py-10">
-    <div class="w-full max-w-sm">
+    <div @class(["w-full", "max-w-sm" => empty($wide), "max-w-2xl" => ! empty($wide)])>
         <div class="mb-8 text-center">
             @if ($logo = \App\Support\Branding::logoUrl())
                 <img src="{{ $logo }}" alt="Logo" class="mx-auto h-14 w-auto object-contain">
@@ -28,5 +28,6 @@
         @endif
         <p class="mt-8 text-center text-xs text-gray-400">&copy; {{ date('Y') }} {{ \App\Support\Branding::supportTeam() }}</p>
     </div>
+    @stack('scripts')
 </body>
 </html>

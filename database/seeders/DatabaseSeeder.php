@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             CategorySeeder::class,
             SlaPolicySeeder::class,
             QuickReplyTemplateSeeder::class,
+            DivisionSeeder::class,
             AdminUserSeeder::class,
         ]);
     }

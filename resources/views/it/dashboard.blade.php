@@ -28,7 +28,7 @@
                     <li class="flex items-center justify-between gap-3 px-5 py-3">
                         <a href="{{ route('it.tickets.show', $t) }}" class="min-w-0 hover:underline">
                             <span class="block truncate text-sm font-medium text-gray-900">{{ $t->title }}</span>
-                            <span class="block text-xs text-gray-500"><span class="font-mono">{{ $t->ticket_number }}</span> · {{ $t->reporter?->name }} · {{ $t->created_at->diffForHumans() }}</span>
+                            <span class="block text-xs text-gray-500"><span class="font-mono">{{ $t->ticket_number }}</span> · {{ $t->reporterName() }} · {{ $t->created_at->diffForHumans() }}</span>
                         </a>
                         <form method="POST" action="{{ route('it.tickets.take', $t) }}">@csrf<button class="btn-secondary btn-sm" type="submit">Ambil</button></form>
                     </li>

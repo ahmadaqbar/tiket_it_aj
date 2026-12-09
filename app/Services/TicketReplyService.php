@@ -24,6 +24,52 @@ class TicketReplyService
     ) {}
 
     /**
+     * Pelapor tanpa akun menambah informasi/foto lewat halaman Cek Status.
+     * Akses (nomor tiket + kode pelacakan) sudah diverifikasi di controller.
+     *
+     * @param  array<UploadedFile>  $photos
+     */
+    public function addFromGuest(Ticket $ticket, string $message, array $photos = []): TicketReply
+    {
+        if (! $ticket->isGuest()) {
+            throw ValidationException::withMessages(['message' => 'Tiket ini tidak dapat dibalas dari halaman ini.']);
+        }
+        if ($ticket->isClosed()) {
+            throw ValidationException::withMessages(['message' => 'Tiket sudah ditutup dan tidak dapat dibalas.']);
+        }
+
+        try {
+            $reply = DB::transaction(function () use ($ticket, $message, $photos) {
+                $reply = TicketReply::create([
+                    'ticket_id' => $ticket->id,
+                    'user_id' => null,
+                    'message' => $message,
+                    'visibility' => ReplyVisibility::PUBLIC,
+                ]);
+                foreach ($photos as $photo) {
+                    $this->attachments->store($ticket, $photo, null, TicketAttachment::VISIBILITY_PUBLIC, $reply->id);
+                }
+                $ticket->touch();
+
+                $this->tickets->history($ticket, null, TicketHistory::REPLIED, note: $photos !== [] ? count($photos).' foto' : null);
+                $this->audit->log('ticket.replied', $ticket, "{$ticket->ticket_number} (Lapor Cepat: {$ticket->guest_name}): ".Str::limit(strip_tags($message), 60),
+                    newValues: ['reply_id' => $reply->id, 'attachments' => count($photos)]);
+
+                $this->notifications->replied($ticket, null);
+
+                return $reply;
+            });
+        } catch (Throwable $e) {
+            $this->attachments->discardWritten();
+            throw $e;
+        }
+
+        $this->attachments->forgetWritten();
+
+        return $reply;
+    }
+
+    /**
      * @param  array<UploadedFile>  $files
      */
     public function add(Ticket $ticket, User $author, string $message, ReplyVisibility $visibility, array $files = [], bool $recordHistory = true, bool $notify = true): TicketReply

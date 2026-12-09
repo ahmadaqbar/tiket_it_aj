@@ -29,7 +29,7 @@
                     @if ($ticket->reopened_count)<span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">Dibuka kembali {{ $ticket->reopened_count }}×</span>@endif
                 </div>
                 <h1 class="mt-3 text-lg font-semibold text-gray-900 sm:text-xl">{{ $ticket->title }}</h1>
-                <p class="mt-1 text-xs text-gray-500">{{ $ticket->unit->label() }} · {{ $ticket->reporter?->name }} · {{ $fmt($ticket->created_at) }} · via {{ $ticket->source->label() }}</p>
+                <p class="mt-1 text-xs text-gray-500">{{ $ticket->unit->label() }} · {{ $ticket->reporterName() }} · {{ $fmt($ticket->created_at) }} · via {{ $ticket->source->label() }}</p>
                 <div class="mt-4 text-sm leading-relaxed whitespace-pre-line text-gray-700">{{ $ticket->description }}</div>
                 @if ($ticket->attachments->isNotEmpty())
                     <div class="mt-5 border-t border-gray-100 pt-4">
@@ -126,7 +126,9 @@
             <div class="card p-5">
                 <h2 class="mb-3 text-sm font-semibold text-gray-900">Informasi</h2>
                 <dl class="space-y-2.5 text-sm">
-                    <div class="flex justify-between gap-3"><dt class="text-gray-500">Pelapor</dt><dd class="text-right font-medium">{{ $ticket->reporter?->name }}@if ($ticket->reporter?->phone)<span class="block text-xs font-normal text-gray-500">{{ $ticket->reporter->phone }}</span>@endif</dd></div>
+                    <div class="flex justify-between gap-3"><dt class="text-gray-500">Pelapor</dt><dd class="text-right font-medium">@if ($ticket->isGuest()){{ $ticket->guest_name }}<span class="block text-xs font-normal text-gray-500">{{ $ticket->guestDivision?->name ?? '-' }} · tanpa akun</span>@if ($ticket->guest_phone)<a href="tel:{{ preg_replace('/[^0-9+]/', '', $ticket->guest_phone) }}" class="block text-xs font-normal text-brand-700 hover:underline">{{ $ticket->guest_phone }}</a>@endif
+                        @else{{ $ticket->reporter?->name }}@if ($ticket->reporter?->phone)<span class="block text-xs font-normal text-gray-500">{{ $ticket->reporter->phone }}</span>@endif
+                        @endif</dd></div>
                     <div class="flex justify-between gap-3"><dt class="text-gray-500">Unit</dt><dd class="text-right font-medium">{{ $ticket->unit->label() }}</dd></div>
                     <div class="flex justify-between gap-3"><dt class="text-gray-500">Kategori</dt><dd class="text-right font-medium">{{ $ticket->category->name }}{{ $ticket->subcategory ? ' / '.$ticket->subcategory->name : '' }}</dd></div>
                     <div class="flex justify-between gap-3"><dt class="text-gray-500">Target respons</dt><dd class="text-right">{{ $fmt($ticket->response_due_at) }}</dd></div>

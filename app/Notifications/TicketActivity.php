@@ -46,9 +46,9 @@ class TicketActivity extends Notification
         $no = $t->ticket_number;
 
         $message = match ($this->event) {
-            self::CREATED => "Tiket baru {$no} ({$t->unit?->code}): ".Str::limit($t->title, 80),
+            self::CREATED => "Tiket baru {$no} ({$t->unit?->code})".($t->isGuest() ? ' · Lapor Cepat' : '').': '.Str::limit($t->title, 80),
             self::REPLIED_BY_IT => "Tim IT membalas tiket {$no}",
-            self::REPLIED_BY_REPORTER => ($this->actor?->name ?? 'Pelapor')." membalas tiket {$no}",
+            self::REPLIED_BY_REPORTER => ($this->actor?->name ?? $t->guest_name ?? 'Pelapor')." membalas tiket {$no}",
             self::STATUS_CHANGED => "Status tiket {$no} menjadi {$t->status->label()}",
             self::RESOLVED => "Tiket {$no} telah ditangani. Mohon konfirmasi penyelesaian.",
             self::CLOSED => "Tiket {$no} telah ditutup",

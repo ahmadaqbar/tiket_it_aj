@@ -23,6 +23,15 @@
 - Catatan internal, lampiran internal, dan riwayat internal **tidak pernah dimuat** untuk role USER; USER tidak dapat membuat catatan internal (dipaksa publik di server).
 - Catatan internal tidak memicu notifikasi ke pelapor, tidak masuk export/laporan, tidak dikirim ke AI untuk klasifikasi/troubleshooting/draf balasan.
 
+## 2a. Lapor Cepat (akses tanpa login)
+- Form laporan publik: unit **hanya** dari token QR (48 hex, dapat di-regenerate); honeypot; rate limit 3/menit & 20/jam per IP,
+  40/jam per unit; foto saja (validasi isi file), maks. 2, di disk privat.
+- Cek Status: wajib nomor tiket **dan** kode pelacakan 8 karakter (32^8 kombinasi, bcrypt); rate limit 10/menit per IP dan 20/jam per
+  nomor tiket; pesan gagal tunggal ("nomor atau kode salah") dan hash tetap diperiksa walau nomor tidak ada (tidak bocor lewat waktu).
+- Tiket milik akun **tidak pernah** dapat dibuka lewat Cek Status. Halaman publik tidak menampilkan catatan/lampiran/riwayat internal,
+  nama staf IT, PIC, atau No. HP pelapor; lampiran diunduh lewat rute yang memeriksa sesi + kepemilikan tiket.
+- Fitur dapat dimatikan total di System Settings (kembali ke alur login wajib).
+
 ## 3. Keamanan AI
 Lihat AI_INTEGRATION_GUIDE.md §4: server-side saja, API key hanya `.env` (tidak di HTML/log), tanpa aksi otomatis, data diredaksi
 (nama pelapor, email, telepon, password/token), konten dibungkus sebagai data tak tepercaya (anti prompt injection), referensi KB

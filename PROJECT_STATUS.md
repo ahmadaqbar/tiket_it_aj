@@ -1,11 +1,11 @@
 # PROJECT STATUS
 
-Terakhir diperbarui: 2026-11-22 · Versi **1.0.0-rc.1** · Branch `claude/ecstatic-bardeen-25yzgc`
+Terakhir diperbarui: 2026-12-09 · Versi **1.1.0** · Branch `claude/ecstatic-bardeen-25yzgc`
 Legenda: ✅ selesai & teruji · 🟡 sebagian · ⏳ belum.
 
 ## Ringkasan
-Seluruh fase pengembangan (0–10) selesai. **255 automated test lulus.** Aplikasi siap untuk uji penerimaan (UAT) dan deployment,
-yang menunggu: (1) spesifikasi shared hosting aktual, (2) **persetujuan eksplisit deployment production**.
+Seluruh fase pengembangan (0–10) selesai, ditambah fitur **Lapor Cepat** (1.1.0). **277 automated test lulus.**
+Aplikasi sudah berjalan di https://it.almegajaya.com (versi 1.0.0-rc.1); versi 1.1.0 menunggu update di hosting.
 
 ## Modul
 | Modul | Status | Catatan |
@@ -19,6 +19,7 @@ yang menunggu: (1) spesifikasi shared hosting aktual, (2) **persetujuan eksplisi
 | Balasan Publik & Catatan Internal, Quick Reply | ✅ | Privasi internal diuji di 6 jalur (halaman, lampiran, riwayat, notifikasi, laporan, AI) |
 | Status, konfirmasi/reopen, auto-close, PIC, klasifikasi ulang, riwayat | ✅ | Auto-close butuh Cron atau tombol manual |
 | QR Code per unit (scan, PNG, PDF, cetak, regenerate) | ✅ | |
+| Lapor Cepat tanpa login + Cek Status (kode pelacakan), master Divisi | ✅ | 1.1.0; dapat dimatikan di System Settings |
 | Notifikasi in-app (lonceng Livewire polling) | ✅ | Tanpa WhatsApp/email (di luar lingkup) |
 | PWA-ready (manifest, ikon, offline page) | ✅ | |
 | Knowledge Base | ✅ | FULLTEXT + fallback |
@@ -28,7 +29,7 @@ yang menunggu: (1) spesifikasi shared hosting aktual, (2) **persetujuan eksplisi
 | Laporan Operasional & Manajemen (PDF/Excel) | ✅ | |
 | Audit Log | ✅ | |
 | Paket distribusi & dokumentasi produk | ✅ | `scripts/build-package.sh`; instalasi bersih dari paket diuji |
-| Deployment production it.almegajaya.com | ⏳ | Menunggu persetujuan & data hosting |
+| Deployment production it.almegajaya.com | ✅ | 1.0.0-rc.1 terpasang (cPanel); 1.1.0 perlu update — UPDATE_GUIDE.md |
 
 ## Batasan yang Diketahui
 - Spesifikasi hosting belum diverifikasi (HOSTING_REQUIREMENTS.md §7).

@@ -53,6 +53,10 @@
                 </template>
             </select>
             <input name="reporter" value="{{ $filter->get('reporter') }}" placeholder="Nama pelapor" class="form-input" aria-label="Nama pelapor">
+            <select name="source" class="form-input" aria-label="Sumber">
+                <option value="">Semua sumber</option>
+                @foreach (\App\Enums\TicketSource::cases() as $src)<option value="{{ $src->value }}" @selected($filter->get('source') === $src->value)>{{ $src->label() }}</option>@endforeach
+            </select>
             <label class="flex items-center gap-2 text-sm text-gray-700">
                 <input type="checkbox" name="overdue" value="1" @checked($filter->get('overdue')) class="rounded border-gray-300 text-brand-700"> Melewati SLA
             </label>
@@ -77,7 +81,7 @@
                                 <td class="font-mono text-xs whitespace-nowrap"><a href="{{ route('it.tickets.show', $t) }}" class="text-brand-700 hover:underline">{{ $t->ticket_number }}</a></td>
                                 <td class="text-xs whitespace-nowrap text-gray-500">{{ $t->created_at->format('d/m/Y H:i') }}</td>
                                 <td class="font-semibold">{{ $t->unit->code }}</td>
-                                <td>{{ $t->reporter?->name }}</td>
+                                <td>{{ $t->reporterName() }}</td>
                                 <td class="max-w-xs"><a href="{{ route('it.tickets.show', $t) }}" class="line-clamp-2 hover:underline">{{ $t->title }}</a>
                                     @if ($t->isOverdue())<span class="text-xs font-medium text-red-600">Melewati SLA</span>@endif</td>
                                 <td class="text-xs">{{ $t->category->name }}@if ($t->subcategory)<span class="block text-gray-500">{{ $t->subcategory->name }}</span>@endif</td>
@@ -108,7 +112,7 @@
                             @if ($t->isOverdue())<span class="text-xs font-medium text-red-600">Melewati SLA</span>@endif
                         </div>
                         <p class="mt-1.5 font-medium text-gray-900">{{ $t->title }}</p>
-                        <p class="mt-1 text-xs text-gray-500">{{ $t->unit->code }} · {{ $t->reporter?->name }} · {{ $t->category->name }} · PIC: {{ $t->assignee?->name ?? '—' }}</p>
+                        <p class="mt-1 text-xs text-gray-500">{{ $t->unit->code }} · {{ $t->reporterName() }} · {{ $t->category->name }} · PIC: {{ $t->assignee?->name ?? '—' }}</p>
                     </a>
                 </li>
             @endforeach

@@ -27,7 +27,7 @@ class TicketExportService
         $writer->addRow(SafeRow::make(self::HEADERS, (new Style)->setFontBold()));
 
         $rows = 0;
-        $query->with(['unit:id,code', 'reporter:id,name', 'category:id,name', 'subcategory:id,name', 'assignee:id,name'])
+        $query->with(['unit:id,code', 'reporter:id,name', 'guestDivision:id,name', 'category:id,name', 'subcategory:id,name', 'assignee:id,name'])
             ->limit(self::MAX_ROWS)
             ->chunk(500, function ($tickets) use ($writer, &$rows) {
                 foreach ($tickets as $t) {
@@ -36,7 +36,7 @@ class TicketExportService
                         $t->ticket_number,
                         $t->created_at->format('Y-m-d H:i'),
                         $t->unit->code,
-                        $t->reporter?->name,
+                        $t->reporterName(),
                         $t->title,
                         $t->category->name,
                         $t->subcategory?->name ?? '',

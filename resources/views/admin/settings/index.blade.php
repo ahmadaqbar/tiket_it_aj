@@ -69,8 +69,49 @@
             </div>
         </section>
 
+        <section class="card p-5 sm:p-6">
+            <h2 class="text-base font-semibold text-gray-900">Lapor Cepat (scan QR tanpa login)</h2>
+            <p class="mt-1 text-sm text-gray-500">Staf cukup scan QR unit, mengisi Nama + Divisi + kendala, lalu menerima nomor tiket & kode pelacakan. Berlaku untuk semua unit.</p>
+            <div class="mt-4 space-y-3">
+                <x-form.checkbox name="guest_report_enabled" label="Aktifkan Lapor Cepat (bila dimatikan, scan QR kembali wajib login)" :checked="$values['guest_report_enabled']" />
+                <x-form.checkbox name="guest_phone_required" label="No. HP/WA wajib diisi pada Lapor Cepat" :checked="$values['guest_phone_required']" />
+            </div>
+        </section>
+
         <div class="flex justify-end"><button class="btn-primary" type="submit">Simpan Pengaturan</button></div>
     </form>
+
+    <section class="card mt-6 p-5 sm:p-6" id="divisi">
+        <h2 class="text-base font-semibold text-gray-900">Daftar Divisi (Lapor Cepat)</h2>
+        <p class="mt-1 text-sm text-gray-500">Pilihan divisi pada form Lapor Cepat. Divisi yang sudah dipakai tiket tidak dapat dihapus — nonaktifkan saja.</p>
+        <div class="mt-4 space-y-2">
+            @foreach ($divisions as $division)
+                <div class="flex flex-col gap-2 rounded-lg border border-gray-200 p-3 sm:flex-row sm:items-center">
+                    <form method="POST" action="{{ route('admin.divisions.update', $division) }}" class="grid flex-1 grid-cols-6 items-center gap-2">
+                        @csrf @method('PUT')
+                        <input name="name" value="{{ $division->name }}" class="form-input col-span-6 py-1.5 sm:col-span-3" maxlength="100" required aria-label="Nama divisi">
+                        <input type="number" name="sort_order" value="{{ $division->sort_order }}" class="form-input col-span-2 py-1.5 sm:col-span-1" min="0" aria-label="Urutan">
+                        <div class="col-span-4 flex items-center gap-2 sm:col-span-2">
+                            <input type="hidden" name="is_active" value="0">
+                            <label class="flex items-center gap-1 text-xs"><input type="checkbox" name="is_active" value="1" @checked($division->is_active) class="rounded border-gray-300 text-brand-700"> Aktif</label>
+                            <span class="text-xs text-gray-400">{{ $division->tickets_count }} tiket</span>
+                            <button class="btn-secondary btn-sm ml-auto" type="submit">Simpan</button>
+                        </div>
+                    </form>
+                    @if ($division->tickets_count === 0)
+                        <form method="POST" action="{{ route('admin.divisions.destroy', $division) }}" onsubmit="return confirm('Hapus divisi?')">@csrf @method('DELETE')<button class="text-xs text-red-600 hover:underline" type="submit">Hapus</button></form>
+                    @endif
+                </div>
+            @endforeach
+            <form method="POST" action="{{ route('admin.divisions.store') }}" class="grid grid-cols-6 gap-2 rounded-lg bg-gray-50 p-3">
+                @csrf
+                <input name="name" placeholder="Nama divisi baru" class="form-input col-span-6 py-1.5 sm:col-span-3" maxlength="100" required aria-label="Nama divisi baru">
+                <input type="hidden" name="is_active" value="1">
+                <input type="number" name="sort_order" value="{{ ($divisions->max('sort_order') ?? 0) + 10 }}" class="form-input col-span-2 py-1.5 sm:col-span-1" aria-label="Urutan baru">
+                <button class="btn-secondary btn-sm col-span-4 sm:col-span-2" type="submit"><x-icon name="plus" class="h-3.5 w-3.5" /> Tambah Divisi</button>
+            </form>
+        </div>
+    </section>
 
     <section class="card mt-6 p-5 sm:p-6">
         <h2 class="text-base font-semibold text-gray-900">Template Balasan Cepat</h2>

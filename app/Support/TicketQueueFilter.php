@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Enums\TicketPriority;
+use App\Enums\TicketSource;
 use App\Enums\TicketStatus;
 use App\Models\Ticket;
 use App\Models\User;
@@ -32,6 +33,7 @@ class TicketQueueFilter
         return new self($request->validate([
             'q' => ['nullable', 'string', 'max:100'],
             'reporter' => ['nullable', 'string', 'max:100'],
+            'source' => ['nullable', Rule::enum(TicketSource::class)],
             'status' => ['nullable', Rule::enum(TicketStatus::class)],
             'priority' => ['nullable', Rule::enum(TicketPriority::class)],
             'unit_id' => ['nullable', 'integer'],
@@ -51,7 +53,10 @@ class TicketQueueFilter
 
         $query
             ->search($f['q'] ?? null)
-            ->when($f['reporter'] ?? null, fn ($q, $name) => $q->whereHas('reporter', fn ($r) => $r->where('name', 'like', "%{$name}%")))
+            ->when($f['reporter'] ?? null, fn ($q, $name) => $q->where(fn ($w) => $w
+                ->whereHas('reporter', fn ($r) => $r->where('name', 'like', "%{$name}%"))
+                ->orWhere('guest_name', 'like', "%{$name}%")))
+            ->when($f['source'] ?? null, fn ($q, $v) => $q->where('source', $v))
             ->when($f['status'] ?? null, fn ($q, $v) => $q->where('status', $v))
             ->when($f['priority'] ?? null, fn ($q, $v) => $q->where('priority', $v))
             ->when($f['unit_id'] ?? null, fn ($q, $v) => $q->where('unit_id', $v))

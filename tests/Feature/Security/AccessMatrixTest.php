@@ -15,7 +15,9 @@ use Tests\TestCase;
  */
 class AccessMatrixTest extends TestCase
 {
-    private const PUBLIC_URIS = ['login', 'up', 'manifest.webmanifest', 'branding/logo', 'qr/{token}'];
+    private const PUBLIC_URIS = ['login', 'up', 'manifest.webmanifest', 'branding/logo', 'qr/{token}',
+        // Lapor Cepat & Cek Status: publik, akses tiket dijaga nomor tiket + kode pelacakan (lihat GuestReportTest).
+        'lapor/selesai', 'lapor/{token}', 'cek-tiket', 'cek-tiket/{ticket}', 'cek-tiket/{ticket}/lampiran/{attachment}'];
 
     /** @return array<string, string> uri => url siap pakai */
     private function getRoutes(): array

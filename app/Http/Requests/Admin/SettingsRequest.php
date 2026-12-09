@@ -17,6 +17,8 @@ class SettingsRequest extends FormRequest
             'ticket_number_prefix' => strtoupper(trim((string) $this->input('ticket_number_prefix'))),
             'kb_public_enabled' => $this->boolean('kb_public_enabled'),
             'ai_enabled' => $this->boolean('ai_enabled'),
+            'guest_report_enabled' => $this->boolean('guest_report_enabled'),
+            'guest_phone_required' => $this->boolean('guest_phone_required'),
             'remove_logo' => $this->boolean('remove_logo'),
         ]);
     }
@@ -40,6 +42,8 @@ class SettingsRequest extends FormRequest
             'upload_max_files' => ['required', 'integer', 'min:1', 'max:10'],
             'kb_public_enabled' => ['boolean'],
             'ai_enabled' => ['boolean'],
+            'guest_report_enabled' => ['boolean'],
+            'guest_phone_required' => ['boolean'],
         ];
     }
 

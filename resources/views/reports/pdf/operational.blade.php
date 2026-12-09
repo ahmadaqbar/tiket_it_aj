@@ -8,7 +8,7 @@
         <tbody>
         @forelse ($rows as $t)
             <tr>
-                <td>{{ $t->ticket_number }}</td><td>{{ $t->created_at->format('d/m/Y H:i') }}</td><td>{{ $t->unit->code }}</td><td>{{ $t->reporter?->name }}</td>
+                <td>{{ $t->ticket_number }}</td><td>{{ $t->created_at->format('d/m/Y H:i') }}</td><td>{{ $t->unit->code }}</td><td>{{ $t->reporterName() }}</td>
                 <td>{{ $t->category->name }}{{ $t->subcategory ? ' / '.$t->subcategory->name : '' }}</td>
                 <td><strong>{{ $t->title }}</strong><br>{{ \Illuminate\Support\Str::limit($t->description, 220) }}</td>
                 <td>{{ \Illuminate\Support\Str::limit((string) $t->it_response, 220) ?: '—' }}</td>

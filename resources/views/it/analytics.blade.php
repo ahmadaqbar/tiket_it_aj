@@ -37,6 +37,25 @@
             <div class="card p-5"><h2 class="mb-3 text-sm font-semibold text-gray-900">Tiket per Prioritas</h2><div class="h-72"><canvas id="chart-priority" aria-label="Grafik per prioritas"></canvas></div></div>
         </div>
 
+        <div class="mt-6 grid gap-6 sm:grid-cols-2">
+            <div class="card p-5">
+                <h2 class="mb-3 text-sm font-semibold text-gray-900">Sumber Laporan</h2>
+                <ul class="space-y-2 text-sm">
+                    @foreach ($a['by_source'] as $label => $total)
+                        <li class="flex items-center justify-between"><span>{{ $label }}</span><span class="font-semibold">{{ $total }}</span></li>
+                    @endforeach
+                </ul>
+            </div>
+            <div class="card p-5">
+                <h2 class="mb-3 text-sm font-semibold text-gray-900">Lapor Cepat per Divisi</h2>
+                <ol class="space-y-2 text-sm">
+                    @forelse (array_slice($a['by_division'], 0, 8) as $i => $d)
+                        <li class="flex items-center justify-between"><span><span class="mr-2 text-gray-400">{{ $i + 1 }}.</span>{{ $d['name'] }}</span><span class="font-semibold">{{ $d['total'] }}</span></li>
+                    @empty <li class="text-gray-500">Belum ada laporan tanpa akun pada periode ini.</li> @endforelse
+                </ol>
+            </div>
+        </div>
+
         <div class="mt-6 grid gap-6 lg:grid-cols-3">
             <div class="card p-5">
                 <h2 class="mb-3 text-sm font-semibold text-gray-900">Top 5 Unit</h2>

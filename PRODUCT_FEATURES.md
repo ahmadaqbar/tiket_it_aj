@@ -5,7 +5,8 @@ Antarmuka Bahasa Indonesia, mobile-first. Daftar ini hanya memuat fitur yang sud
 
 ## Untuk Pengguna (staf unit)
 - Lapor kendala dari HP dalam satu halaman, dengan foto/dokumen; nomor tiket otomatis (mis. `IT-HQ-20261122-001`)
-- **QR Code per unit**: scan → login → unit langsung terisi
+- **QR Code per unit**: scan → **Lapor Cepat tanpa login** (Nama + Divisi, maks. 2 foto) → nomor tiket + kode pelacakan; atau login → unit langsung terisi
+- **Cek Status** tanpa akun (nomor tiket + kode pelacakan): status, balasan IT, tambah informasi/foto
 - Tiket Saya, Riwayat, percakapan dengan tim IT, konfirmasi selesai / buka kembali
 - Notifikasi dalam aplikasi; Pusat Bantuan (artikel Knowledge Base publik); aplikasi dapat dipasang ke layar utama (PWA)
 

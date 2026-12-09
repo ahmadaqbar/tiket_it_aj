@@ -58,7 +58,7 @@ class ReportTest extends TestCase
         $response = $this->actingAs($it)->get('/it/laporan/unduh?type=management&format=xlsx&period=month&month=2026-10');
         $sheets = $this->sheets($response->baseResponse->getFile()->getPathname());
 
-        $this->assertSame(['Ringkasan', 'Per Unit', 'Per Kategori', 'Tren', 'Aktivitas IT', 'Isu Berulang', 'Rekomendasi'], array_keys($sheets));
+        $this->assertSame(['Ringkasan', 'Per Unit', 'Per Kategori', 'Per Sumber', 'Per Divisi (Lapor Cepat)', 'Tren', 'Aktivitas IT', 'Isu Berulang', 'Rekomendasi'], array_keys($sheets));
         $this->assertContains(['Tiket masuk', 1], $sheets['Ringkasan']);
         $this->assertSame(['DR', 'Driam Resort', 1], $sheets['Per Unit'][1]);
         $this->assertSame('Budi IT', $sheets['Aktivitas IT'][1][0]);

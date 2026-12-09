@@ -3,16 +3,18 @@
 namespace App\Http\Controllers;
 
 use App\Models\Unit;
+use App\Services\SettingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 /**
- * Alur QR: scan → (login bila perlu) → form laporan dengan unit terisi.
- * QR hanya mengidentifikasi unit; tidak pernah memberi akses ke tiket tanpa autentikasi.
+ * Alur QR: scan → halaman pilihan (Lapor Cepat tanpa login / Masuk / Cek Status) → form laporan dengan unit terisi.
+ * QR hanya mengidentifikasi unit; tidak pernah memberi akses ke tiket yang sudah ada.
  */
 class QrController extends Controller
 {
-    public function show(Request $request, string $token): RedirectResponse
+    public function show(Request $request, string $token, SettingService $settings): RedirectResponse|View
     {
         abort_unless(preg_match('/^[a-f0-9]{48}$/', $token) === 1, 404);
         $unit = Unit::query()->where('qr_token', $token)->first();
@@ -23,7 +25,14 @@ class QrController extends Controller
 
         $user = $request->user();
         if (! $user) {
-            // Setelah login, user diarahkan kembali ke URL QR ini (intended) lalu ke form laporan.
+            if ($settings->get('guest_report.enabled', true)) {
+                // Bila memilih "Masuk", setelah login user kembali ke URL QR ini lalu ke form laporan akun.
+                $request->session()->put('url.intended', route('qr.show', $token));
+
+                return view('guest.qr-landing', ['unit' => $unit, 'token' => $token]);
+            }
+
+            // Lapor Cepat dimatikan: alur lama, wajib login.
             return redirect()->guest(route('login'));
         }
 

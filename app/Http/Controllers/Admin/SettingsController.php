@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SettingsRequest;
 use App\Models\AiRequest;
+use App\Models\Division;
 use App\Models\QuickReplyTemplate;
 use App\Services\Ai\AiManager;
 use App\Services\AuditService;
@@ -38,6 +39,8 @@ class SettingsController extends Controller
         'upload_max_files' => ['upload.max_files', 'int'],
         'kb_public_enabled' => ['kb.public_enabled', 'bool'],
         'ai_enabled' => ['ai.enabled', 'bool'],
+        'guest_report_enabled' => ['guest_report.enabled', 'bool'],
+        'guest_phone_required' => ['guest_report.phone_required', 'bool'],
     ];
 
     public function __construct(private readonly SettingService $settings, private readonly AuditService $audit) {}
@@ -62,7 +65,10 @@ class SettingsController extends Controller
                 'upload_max_files' => $this->settings->get('upload.max_files', 5),
                 'kb_public_enabled' => (bool) $this->settings->get('kb.public_enabled', true),
                 'ai_enabled' => (bool) $this->settings->get('ai.enabled', false),
+                'guest_report_enabled' => (bool) $this->settings->get('guest_report.enabled', true),
+                'guest_phone_required' => (bool) $this->settings->get('guest_report.phone_required', false),
             ],
+            'divisions' => Division::query()->withCount('tickets')->ordered()->get(),
             'logoUrl' => Branding::logoUrl(),
             'ai' => [
                 'provider' => $ai->providerName(),

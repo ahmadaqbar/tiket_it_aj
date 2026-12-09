@@ -104,3 +104,14 @@ Catatan kronologis keputusan dan pekerjaan. Entri terbaru di bawah.
   login admin → ganti password → rebranding → buat user → user (HP) membuat tiket `IT-HQ-…-001` → muncul di antrean. `/.env` 404, `/up` 200.
 - Temuan: `forceScheme('https')` tanpa syarat merusak form bila SSL belum aktif → kini hanya bila `APP_URL` https.
 - Deployment production **tidak dilakukan** (menunggu persetujuan eksplisit & data hosting).
+
+## 2026-12-09 — Lapor Cepat (QR tanpa login)
+Perubahan aturan bisnis atas permintaan pemilik: pelapor dapat melapor lewat QR **tanpa akun**.
+Keputusan: berlaku semua unit; wajib Nama + Divisi (dropdown master admin); No. HP/WA dijadikan **setting** (default opsional,
+karena jawaban pemilik menyebut dua alternatif); cek status menampilkan status + balasan IT dan pelapor boleh menambah informasi/foto;
+maks. 2 foto. Alur login lama tetap ada (tombol "Masuk") dan dapat dijadikan satu-satunya alur dengan mematikan Lapor Cepat.
+- Desain: identitas pelapor tamu di kolom `tickets.guest_*`; kolom `user_id` tiket/balasan/lampiran nullable. Akses tiket tamu
+  hanya dengan nomor tiket + kode pelacakan (bcrypt), lalu diingat di sesi browser (maks. 20 tiket, dapat dihapus).
+- Unit selalu dari token QR di URL. Nama staf IT disamarkan "Tim IT" pada halaman publik.
+- Semua tampilan/ekspor/laporan memakai `Ticket::reporterName()` → "Nama (Divisi)" untuk tiket tamu.
+- Temuan: middleware throttle dijalankan sebelum route model binding → key limiter memakai parameter mentah (public_id).
