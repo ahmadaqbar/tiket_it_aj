@@ -4,7 +4,7 @@ Buka alamat helpdesk organisasi Anda (Edisi Almega: **https://it.almegajaya.com*
 
 ## 0. Lapor Cepat (tanpa akun) via QR
 1. Scan QR Code yang tertempel di unit Anda → pilih **Lapor Cepat**.
-2. Isi **Nama** dan **Divisi** (wajib), No. HP/WA (bila diminta), jenis kendala, dan penjelasannya. Lampirkan maks. 2 foto bila perlu.
+2. Isi **Nama** dan **Divisi** (wajib), No. HP/WA (bila diminta), **Jenis Kendala** (pilih yang paling mendekati — ada contoh di tiap pilihan), dan penjelasannya. Lampirkan maks. 2 foto bila perlu.
 3. Tekan **Kirim Laporan**. Catat/foto layar **Nomor Tiket** dan **Kode Pelacakan** — kode hanya tampil sekali.
 4. Untuk memantau: buka **Cek Status Tiket** (dari halaman QR atau `/cek-tiket`), masukkan nomor tiket + kode pelacakan.
    Di sana Anda melihat status, balasan Tim IT, dan dapat **menambah informasi/foto** (maks. 2) selama tiket belum ditutup.

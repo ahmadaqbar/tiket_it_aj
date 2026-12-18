@@ -115,3 +115,7 @@ maks. 2 foto. Alur login lama tetap ada (tombol "Masuk") dan dapat dijadikan sat
 - Unit selalu dari token QR di URL. Nama staf IT disamarkan "Tim IT" pada halaman publik.
 - Semua tampilan/ekspor/laporan memakai `Ticket::reporterName()` → "Nama (Divisi)" untuk tiket tamu.
 - Temuan: middleware throttle dijalankan sebelum route model binding → key limiter memakai parameter mentah (public_id).
+
+## 2026-12-18 — 1.1.1: Penyederhanaan Lapor Cepat
+Atas persetujuan pemilik: kolom Detail (subkategori) dihapus dari form tamu karena istilahnya teknis bagi staf non-IT;
+subkategori diisi IT lewat Klasifikasi. Pilihan Jenis Kendala diberi contoh dari kolom keterangan kategori (tanpa migrasi baru).

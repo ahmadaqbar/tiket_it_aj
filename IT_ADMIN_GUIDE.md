@@ -42,6 +42,8 @@ Lihat [KNOWLEDGE_BASE_GUIDE.md](KNOWLEDGE_BASE_GUIDE.md). **Tanya AI** di halama
 | **Audit Log** | Hanya baca; filter aksi/user/entitas/tanggal |
 
 ### Tiket Lapor Cepat
+- Form Lapor Cepat tidak memiliki kolom subkategori: isi subkategori lewat **Klasifikasi** saat menangani tiket agar rekap Isu Berulang akurat.
+  Contoh pada pilihan Jenis Kendala diambil dari kolom *Keterangan* di Category Management.
 - Ditandai sumber **"Lapor Cepat (tanpa akun)"**; pelapor tampil sebagai "Nama (Divisi)" beserta No. HP/WA (bila diisi).
   Filter antrean: kolom *Sumber* dan pencarian nama pelapor mencakup pelapor tamu.
 - Pelapor tamu tidak menerima notifikasi in-app dan tidak bisa konfirmasi/buka kembali; ia memantau lewat Cek Status.

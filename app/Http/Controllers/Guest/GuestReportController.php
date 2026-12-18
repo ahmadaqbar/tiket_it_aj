@@ -33,6 +33,7 @@ class GuestReportController extends Controller
             'unit' => $this->unit($token),
             'token' => $token,
             'divisions' => Division::active()->ordered()->get(['id', 'name']),
+            // Tanpa subkategori: pelapor awam cukup memilih jenis kendala; detail diklasifikasikan Tim IT.
             'categories' => Category::active()->ordered()->with(['subcategories' => fn ($q) => $q->active()])->get(),
             'phoneRequired' => (bool) $this->settings->get('guest_report.phone_required', false),
             'maxPhotos' => AttachmentService::GUEST_MAX_PHOTOS,

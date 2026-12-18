@@ -11,6 +11,7 @@ use App\Models\TicketAttachment;
 use App\Services\SettingService;
 use App\Services\TicketReplyService;
 use App\Services\TicketStatusService;
+use Database\Seeders\CategorySeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
@@ -92,6 +93,33 @@ class GuestReportTest extends TestCase
         $this->actingAs($it)->get('/it/tiket?source=GUEST')->assertSee($ticket->ticket_number);
         $this->actingAs($it)->get("/it/tiket/{$ticket->public_id}")->assertOk()
             ->assertSee('Siti Aminah')->assertSee('0812 3456 7890')->assertSee('tanpa akun');
+    }
+
+    public function test_form_has_no_detail_field_and_categories_show_examples(): void
+    {
+        $this->get('/lapor/'.$this->unit('DR')->qr_token)->assertOk()
+            ->assertDontSee('name="subcategory_id"', false)
+            ->assertSee('Hardware (PC, laptop, printer, monitor, keyboard/mouse)');
+
+        // Tanpa keterangan: contoh diambil dari subkategori aktif.
+        $this->category()->update(['description' => null]);
+        $this->get('/lapor/'.$this->unit('DR')->qr_token)->assertSee('Hardware (PC / Laptop, Printer, Monitor)');
+    }
+
+    public function test_subcategory_input_is_ignored_for_guest_reports(): void
+    {
+        [$response, $ticket] = $this->submit(['subcategory_id' => $this->subcategory('Hardware', 'Printer')->id]);
+
+        $response->assertSessionHasNoErrors();
+        $this->assertNull($ticket->subcategory_id, 'Subkategori diisi Tim IT lewat Klasifikasi');
+    }
+
+    public function test_category_seeder_does_not_overwrite_admin_description(): void
+    {
+        $this->category()->update(['description' => 'Isian admin']);
+        $this->seed(CategorySeeder::class);
+
+        $this->assertSame('Isian admin', $this->category()->fresh()->description);
     }
 
     public function test_unit_comes_from_qr_token_not_from_input(): void

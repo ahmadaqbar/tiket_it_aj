@@ -4,6 +4,14 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/).
 
 ## [Unreleased]
 
+## [1.1.1] — 2026-12-18 — Penyederhanaan form Lapor Cepat
+### Diubah
+- Kolom **Detail (subkategori)** dihapus dari form Lapor Cepat; subkategori diisi Tim IT lewat **Klasifikasi** di detail tiket.
+  Input `subcategory_id` dari form tamu diabaikan. Form pengguna login tidak berubah.
+- Pilihan **Jenis Kendala** pada Lapor Cepat menampilkan contoh bahasa sehari-hari, mis. "Hardware (PC, laptop, printer, monitor, keyboard/mouse)".
+  Sumber contoh: kolom *Keterangan* kategori (Category Management); bila kosong, 3 subkategori aktif pertama.
+- `CategorySeeder` mengisi keterangan default hanya untuk kategori yang keterangannya masih kosong (isian admin tidak ditimpa).
+
 ## [1.1.0] — 2026-12-09 — Lapor Cepat (QR tanpa login) & Cek Status
 ### Ditambahkan
 - **Lapor Cepat:** scan QR unit → halaman pilihan (Lapor Cepat / Cek Status / Masuk) → form tanpa login dengan unit terkunci dari

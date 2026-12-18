@@ -25,6 +25,19 @@ class Category extends Model
         return $this->hasMany(Ticket::class);
     }
 
+    /**
+     * Label pilihan untuk pelapor awam, mis. "Hardware (PC, laptop, printer…)".
+     * Memakai keterangan kategori; bila kosong, 3 subkategori aktif pertama (relasi harus sudah dimuat).
+     */
+    public function labelWithExamples(): string
+    {
+        $examples = filled($this->description)
+            ? $this->description
+            : ($this->relationLoaded('subcategories') ? $this->subcategories->where('is_active', true)->take(3)->pluck('name')->implode(', ') : '');
+
+        return $examples !== '' ? "{$this->name} ({$examples})" : $this->name;
+    }
+
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);

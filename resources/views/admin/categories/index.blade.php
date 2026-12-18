@@ -7,7 +7,7 @@
     <form method="POST" action="{{ route('admin.categories.store') }}" class="card mb-6 grid gap-3 p-4 sm:grid-cols-6 sm:items-end">
         @csrf
         <div class="sm:col-span-2"><x-form.input name="name" label="Kategori Baru" required /></div>
-        <div class="sm:col-span-2"><x-form.input name="description" label="Keterangan" /></div>
+        <div class="sm:col-span-2"><x-form.input name="description" label="Keterangan" hint="Contoh bahasa sehari-hari, tampil di pilihan Jenis Kendala form Lapor Cepat (mis. PC, laptop, printer)." /></div>
         <div><x-form.input name="sort_order" label="Urutan" type="number" min="0" :value="$categories->max('sort_order') + 1" /></div>
         <input type="hidden" name="is_active" value="1">
         <button class="btn-primary" type="submit"><x-icon name="plus" class="h-4 w-4" /> Tambah</button>

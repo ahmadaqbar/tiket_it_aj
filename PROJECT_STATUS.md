@@ -1,6 +1,6 @@
 # PROJECT STATUS
 
-Terakhir diperbarui: 2026-12-09 · Versi **1.1.0** · Branch `claude/ecstatic-bardeen-25yzgc`
+Terakhir diperbarui: 2026-12-18 · Versi **1.1.1** · Branch `claude/ecstatic-bardeen-25yzgc`
 Legenda: ✅ selesai & teruji · 🟡 sebagian · ⏳ belum.
 
 ## Ringkasan

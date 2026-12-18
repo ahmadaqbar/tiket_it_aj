@@ -29,5 +29,8 @@ dan 2 kunci setting (Lapor Cepat aktif, No. HP opsional). Setelah update, scan Q
 matikan di System Settings bila belum ingin dipakai. Shared hosting dengan docroot di `public_html/it`: salin ulang `public/build/`
 ke `public_html/it/build/`.
 
+## Update dari 1.1.0 ke 1.1.1
+Tanpa migrasi baru. Jalankan `db:seed --force` agar keterangan (contoh) kategori terisi — hanya untuk kategori yang keterangannya masih kosong.
+
 ## Rollback
 Restore backup langkah 1 (database + file). Jangan menjalankan `migrate:rollback` pada production yang sudah berisi data baru.

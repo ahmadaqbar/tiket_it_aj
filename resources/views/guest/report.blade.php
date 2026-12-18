@@ -1,14 +1,7 @@
-@php
-    $categoryData = $categories->map(fn ($c) => [
-        'id' => $c->id,
-        'name' => $c->name,
-        'subs' => $c->subcategories->map(fn ($s) => ['id' => $s->id, 'name' => $s->name])->values(),
-    ])->values();
-@endphp
 <x-layouts::guest :title="'Lapor Cepat · '.$unit->code" wide>
     <form method="POST" action="{{ route('guest.report.store', $token) }}" enctype="multipart/form-data"
           class="card space-y-5 p-5 sm:p-6"
-          x-data="guestReport(@js($categoryData), '{{ old('category_id') }}', '{{ old('subcategory_id') }}', {{ $maxPhotos }}, {{ $maxKb }})"
+          x-data="guestReport({{ $maxPhotos }}, {{ $maxKb }})"
           x-init="restoreIdentity()" @submit="rememberIdentity(); submitting = true">
         @csrf
 
@@ -40,27 +33,16 @@
             </div>
         </fieldset>
 
-        <div class="grid gap-4 sm:grid-cols-2">
-            <div>
-                <label for="category_id" class="form-label">Jenis Kendala <span class="text-red-500">*</span></label>
-                <select id="category_id" name="category_id" class="form-input" x-model="categoryId" @change="subcategoryId = ''" required>
-                    <option value="">Pilih…</option>
-                    @foreach ($categories as $category)
-                        <option value="{{ $category->id }}">{{ $category->name }}</option>
-                    @endforeach
-                </select>
-                @error('category_id')<p class="form-error">{{ $message }}</p>@enderror
-            </div>
-            <div>
-                <label for="subcategory_id" class="form-label">Detail <span class="font-normal text-gray-400">(opsional)</span></label>
-                <select id="subcategory_id" name="subcategory_id" class="form-input" x-model="subcategoryId" :disabled="subs.length === 0">
-                    <option value="">—</option>
-                    <template x-for="sub in subs" :key="sub.id">
-                        <option :value="sub.id" x-text="sub.name" :selected="String(sub.id) === String(subcategoryId)"></option>
-                    </template>
-                </select>
-                @error('subcategory_id')<p class="form-error">{{ $message }}</p>@enderror
-            </div>
+        <div>
+            <label for="category_id" class="form-label">Jenis Kendala <span class="text-red-500">*</span></label>
+            <select id="category_id" name="category_id" class="form-input" required>
+                <option value="">Pilih jenis kendala…</option>
+                @foreach ($categories as $category)
+                    <option value="{{ $category->id }}" @selected((string) old('category_id') === (string) $category->id)>{{ $category->labelWithExamples() }}</option>
+                @endforeach
+            </select>
+            <p class="form-hint">Bingung memilih? Pilih yang paling mendekati — Tim IT akan menyesuaikan.</p>
+            @error('category_id')<p class="form-error">{{ $message }}</p>@enderror
         </div>
 
         <x-form.input name="title" label="Judul Singkat (opsional)" maxlength="150" placeholder="Contoh: Printer kasir tidak bisa mencetak" />
@@ -105,14 +87,10 @@
 
     @push('scripts')
         <script>
-            function guestReport(categories, categoryId, subcategoryId, maxFiles, maxKb) {
+            function guestReport(maxFiles, maxKb) {
                 const KEY = 'lapor-cepat-identitas';
                 return {
-                    categories, categoryId, subcategoryId, files: [], tooMany: false, submitting: false, remember: false,
-                    get subs() {
-                        const c = this.categories.find(c => String(c.id) === String(this.categoryId));
-                        return c ? c.subs : [];
-                    },
+                    files: [], tooMany: false, submitting: false, remember: false,
                     get hasFileError() { return this.tooMany || this.files.some(f => f.tooBig); },
                     pickFiles(e) {
                         const list = Array.from(e.target.files || []);

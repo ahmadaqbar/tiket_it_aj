@@ -27,7 +27,6 @@ class GuestTicketRequest extends FormRequest
             'description' => $description,
             // Judul opsional: bila kosong diambil dari awal deskripsi.
             'title' => $title !== '' ? $title : Str::limit(Str::squish($description), 80, '…'),
-            'subcategory_id' => $this->filled('subcategory_id') ? $this->input('subcategory_id') : null,
         ]);
     }
 
@@ -41,9 +40,6 @@ class GuestTicketRequest extends FormRequest
             'guest_phone' => [$phoneRequired ? 'required' : 'nullable', 'string', 'max:20', 'regex:/^\+?[0-9\s\-()]{8,20}$/'],
             'title' => ['required', 'string', 'min:5', 'max:150'],
             'category_id' => ['required', 'integer', Rule::exists('categories', 'id')->where('is_active', true)],
-            'subcategory_id' => ['nullable', 'integer', Rule::exists('subcategories', 'id')
-                ->where('is_active', true)
-                ->where('category_id', (int) $this->input('category_id'))],
             'description' => ['required', 'string', 'min:10', 'max:5000'],
             // Honeypot anti-bot: harus kosong.
             'website' => ['prohibited'],
@@ -55,7 +51,7 @@ class GuestTicketRequest extends FormRequest
     {
         return [
             'guest_name' => 'nama pelapor', 'guest_division_id' => 'divisi', 'guest_phone' => 'No. HP/WA',
-            'title' => 'judul laporan', 'category_id' => 'kategori', 'subcategory_id' => 'subkategori',
+            'title' => 'judul laporan', 'category_id' => 'jenis kendala',
             'description' => 'deskripsi kendala', 'photos' => 'foto', 'photos.*' => 'foto',
         ];
     }
@@ -64,7 +60,6 @@ class GuestTicketRequest extends FormRequest
     {
         return [
             'guest_phone.regex' => 'No. HP/WA hanya boleh berisi angka (8–20 digit), mis. 0812xxxxxxx.',
-            'subcategory_id.exists' => 'Subkategori tidak sesuai dengan kategori yang dipilih.',
             'website.prohibited' => 'Permintaan tidak dapat diproses.',
             ...AttachmentService::guestPhotoMessages(),
         ];
